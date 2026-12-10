@@ -1,0 +1,15 @@
+CompileFlags:
+  CompilationDatabase: build
+---
+If:
+  PathMatch: io/serial/serial_struct\.hpp
+Diagnostics:
+  # clangd 在配对的 pack push 和 pop 之间截断头文件的预编译前缀。
+  Suppress: [-Wpragma-pack]
+---
+If:
+  PathMatch: thirdparty/mindvision/include/CameraDefine\.h
+Diagnostics:
+  Includes:
+    # 此厂商头文件向调用方提供 SDK 状态码定义。
+    IgnoreHeader: CameraStatus\.h

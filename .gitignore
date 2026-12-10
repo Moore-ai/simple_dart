@@ -1,1 +1,6 @@
+/build*/
+/dist*/
+*.tar.gz
+__pycache__/
 *.md
+!/AGENTS.md
