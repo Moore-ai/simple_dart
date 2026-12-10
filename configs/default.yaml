@@ -1,0 +1,53 @@
+serial:  # 串口连接和结果发送时序。
+  enabled: true  # 是否启用串口通信。
+  device: /dev/ttyACM0  # Linux 串口设备路径。
+  baud: 115200  # 波特率（bit/s），须与下位机一致。可选 9600、19200、38400、57600、115200、230400。
+  stale_timeout_ms: 200  # 结果有效期（毫秒），从图像采集时刻算起。达到此时长后按无效结果发送。
+  invalid_send_hz: 10  # 持续无有效结果时，无效帧的发送频率（Hz），范围为 1–1000。
+  reconnect_ms: 500  # 串口打开或写入失败后的重试间隔（毫秒）。
+
+camera:  # 相机采集和离线图像输入。
+  source: mindvision  # 输入来源：mindvision（工业相机）、image（单张图片）、video（视频）。
+  sn: ""  # MindVision 相机序列号，留空时选择第一台枚举到的相机。
+  path: ""  # 图片或视频路径，相对路径以本配置文件所在目录为准，离线输入时必填。
+  exposure_us: 3500  # 相机曝光时间（微秒），必须大于 0。
+  analog_gain: 6  # 相机模拟增益档值，实际放大倍数为该值乘以相机的增益步长。
+  width: 0  # 采集图像宽度（像素），宽高均为 0 时使用相机默认分辨率。
+  height: 0  # 采集图像高度（像素），指定分辨率时宽高都必须大于 0。
+  frame_rate: 30  # 相机帧率（帧/秒），0 表示最高帧率。设备不支持直接设定帧率时改用 frame_speed。
+  frame_speed: 2  # 相机帧率模式索引，从 0 开始，可用档位由相机型号决定。
+  flip: true  # 是否翻转输入图像。相机使用 SDK 翻转模式 3，离线输入同时沿水平和垂直方向翻转。
+  red_gain: null  # 红色通道增益，null 表示保留相机当前值。
+  green_gain: null  # 绿色通道增益，null 表示保留相机当前值。
+  blue_gain: null  # 蓝色通道增益，null 表示保留相机当前值。
+  saturation: null  # 图像饱和度，null 表示不修改相机设置。
+  gamma: null  # 图像伽马参数，null 表示不修改相机设置。
+  offline_fps: 30  # 离线输入的送帧速率（帧/秒），范围为大于 0 且不超过 1000。
+  loop: false  # 是否循环读取离线输入。图片重复送帧，视频结束后从头读取。
+
+detector:  # OpenVINO 模型、输出解析和检测区域。
+  xml: ../assets/Katrin.xml  # OpenVINO 模型结构文件（XML），相对路径以本配置文件所在目录为准。
+  bin: ../assets/Katrin.bin  # OpenVINO 模型权重文件（BIN），相对路径以本配置文件所在目录为准。
+  device: CPU  # OpenVINO 推理设备名称，例如 CPU。
+  output_format: legacy27  # 输出张量格式，须与模型匹配。可选 legacy27、xywh_conf_5xn。
+  input_width: 640  # 模型输入宽度（像素），须与模型输入形状一致。
+  input_height: 384  # 模型输入高度（像素），须与模型输入形状一致。
+  score_threshold: 0.5  # 检测置信度阈值，范围为 0–1。
+  nms_threshold: 0.4  # 非极大值抑制（NMS）的交并比阈值，范围为 0–1。
+  roi: full  # 推理区域：full 使用整幅图像，center 使用图像中央的矩形。
+  roi_width: 320  # 中央区域宽度（像素），仅在 roi 为 center 时生效，最大取图像宽度。
+  roi_height: 240  # 中央区域高度（像素），仅在 roi 为 center 时生效，最大取图像高度。
+
+aimer:  # 中心提取方法和理想点坐标。
+  center_estimator: bbox_center  # 目标中心提取算法，目前仅支持 bbox_center（检测框的几何中心）。
+  ideal_x: null  # 理想点的整图横坐标（像素），须位于图像内。null 时取图像宽度的一半。
+  ideal_y: null  # 理想点的整图纵坐标（像素），须位于图像内。null 时取图像高度的一半。
+
+runtime:  # 程序退出条件。
+  max_frames: 0  # 处理达到该帧数后退出，0 表示不限帧数。
+
+foxglove:  # 调试图像和串口发送记录。
+  enabled: true  # 是否启用 Foxglove WebSocket 服务。
+  host: 127.0.0.1  # 默认仅本机可连接。局域网访问可填 NUC 网卡的地址或 0.0.0.0。
+  port: 8765  # WebSocket 端口，范围为 1–65535。
+  image_fps: 30  # 两路图像的最大发布帧率（帧/秒），范围为 1–1000。
